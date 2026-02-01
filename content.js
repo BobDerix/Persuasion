@@ -258,6 +258,21 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   } else if (request.action === 'removeHighlights') {
     persuasionDetector.removeHighlights();
     sendResponse({ success: true });
+  } else if (request.action === 'getShopStatus') {
+    // Geef shopping detectie status terug
+    if (window.ShoppingDetector) {
+      const detector = new ShoppingDetector();
+      const shopInfo = detector.detectShop();
+      sendResponse({
+        isShop: shopInfo.isShop,
+        isCheckout: detector.isCheckoutPage,
+        isCart: detector.isCartPage,
+        domain: shopInfo.domain,
+        confidence: shopInfo.confidence
+      });
+    } else {
+      sendResponse({ isShop: false });
+    }
   }
   return true; // Houdt het kanaal open voor async response
 });

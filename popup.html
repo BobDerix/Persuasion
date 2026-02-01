@@ -3,70 +3,249 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Persuasion Detector</title>
+  <title>Mindful Shopping</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="container">
     <header class="header">
       <div class="logo">
-        <span class="logo-icon">🔍</span>
-        <h1>Persuasion Detector</h1>
+        <span class="logo-icon">🛡️</span>
+        <h1>Mindful Shopping</h1>
       </div>
-      <p class="subtitle">Detecteert overtuigingstechnieken</p>
+      <p class="subtitle">Bewust online winkelen</p>
     </header>
 
-    <div id="loading" class="loading">
-      <div class="spinner"></div>
-      <p>Pagina analyseren...</p>
-    </div>
+    <!-- Tab Navigation -->
+    <nav class="tab-nav">
+      <button class="tab-btn active" data-tab="detect">
+        <span class="tab-icon">🔍</span>
+        <span class="tab-label">Detectie</span>
+      </button>
+      <button class="tab-btn" data-tab="wishlist">
+        <span class="tab-icon">💝</span>
+        <span class="tab-label">Verlanglijst</span>
+        <span class="tab-badge hidden" id="wishlistBadge">0</span>
+      </button>
+      <button class="tab-btn" data-tab="budget">
+        <span class="tab-icon">💰</span>
+        <span class="tab-label">Budget</span>
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <span class="tab-icon">⚙️</span>
+        <span class="tab-label">Instellingen</span>
+      </button>
+    </nav>
 
-    <div id="results" class="results hidden">
-      <div class="score-section">
-        <div class="score-circle" id="scoreCircle">
-          <span class="score-value" id="scoreValue">0</span>
+    <!-- Tab Content -->
+    <div class="tab-content">
+      <!-- Detection Tab -->
+      <div class="tab-pane active" id="tab-detect">
+        <div id="loading" class="loading">
+          <div class="spinner"></div>
+          <p>Pagina analyseren...</p>
         </div>
-        <div class="score-info">
-          <span class="score-label" id="scoreLabel">-</span>
-          <span class="score-description">Overtuigingsniveau</span>
+
+        <div id="results" class="results hidden">
+          <div class="score-section">
+            <div class="score-circle" id="scoreCircle">
+              <span class="score-value" id="scoreValue">0</span>
+            </div>
+            <div class="score-info">
+              <span class="score-label" id="scoreLabel">-</span>
+              <span class="score-description">Beïnvloedingsniveau</span>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-value" id="techniqueCount">0</span>
+              <span class="stat-label">Technieken</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value" id="matchCount">0</span>
+              <span class="stat-label">Gevonden</span>
+            </div>
+          </div>
+
+          <!-- Shop Status -->
+          <div class="shop-status" id="shopStatus">
+            <span class="shop-icon">🏪</span>
+            <span class="shop-text" id="shopText">Geen webshop gedetecteerd</span>
+          </div>
+
+          <div class="techniques-section">
+            <h2>Gevonden Technieken</h2>
+            <div id="techniquesList" class="techniques-list">
+              <!-- Dynamisch gevuld -->
+            </div>
+          </div>
+
+          <div id="noTechniques" class="no-techniques hidden">
+            <span class="no-icon">✨</span>
+            <p>Geen beïnvloedingstechnieken gedetecteerd.</p>
+          </div>
+        </div>
+
+        <div id="error" class="error hidden">
+          <span class="error-icon">⚠️</span>
+          <p id="errorMessage">Er is een fout opgetreden.</p>
+          <button id="retryBtn" class="btn-primary">Opnieuw proberen</button>
         </div>
       </div>
 
-      <div class="stats">
-        <div class="stat">
-          <span class="stat-value" id="techniqueCount">0</span>
-          <span class="stat-label">Technieken</span>
+      <!-- Wishlist Tab -->
+      <div class="tab-pane" id="tab-wishlist">
+        <div class="wishlist-section">
+          <div class="section-header">
+            <h2>💝 Verlanglijstje</h2>
+            <p class="section-subtitle">Items met afkoelperiode</p>
+          </div>
+
+          <div id="wishlistEmpty" class="empty-state">
+            <span class="empty-icon">📋</span>
+            <p>Je verlanglijstje is leeg.</p>
+            <p class="empty-hint">Wanneer je een aankoop wilt uitstellen, verschijnt het hier.</p>
+          </div>
+
+          <div id="wishlistItems" class="wishlist-list hidden">
+            <!-- Dynamisch gevuld -->
+          </div>
         </div>
-        <div class="stat">
-          <span class="stat-value" id="matchCount">0</span>
-          <span class="stat-label">Gevonden</span>
+
+        <div class="stats-section">
+          <h3>📊 Statistieken</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-card-value" id="preventedCount">0</span>
+              <span class="stat-card-label">Voorkomen aankopen</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card-value" id="savedAmount">€0</span>
+              <span class="stat-card-label">Geschatte besparing</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="techniques-section">
-        <h2>Gevonden Technieken</h2>
-        <div id="techniquesList" class="techniques-list">
-          <!-- Dynamisch gevuld -->
+      <!-- Budget Tab -->
+      <div class="tab-pane" id="tab-budget">
+        <div class="budget-section">
+          <div class="section-header">
+            <h2>💰 Budget Overzicht</h2>
+            <p class="section-subtitle" id="currentMonth">Deze maand</p>
+          </div>
+
+          <div class="budget-circle-container">
+            <div class="budget-circle" id="budgetCircle">
+              <svg viewBox="0 0 100 100">
+                <circle class="budget-circle-bg" cx="50" cy="50" r="45"></circle>
+                <circle class="budget-circle-progress" id="budgetProgress" cx="50" cy="50" r="45"></circle>
+              </svg>
+              <div class="budget-circle-content">
+                <span class="budget-spent" id="budgetSpent">€0</span>
+                <span class="budget-label">uitgegeven</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="budget-info" id="budgetInfo">
+            <div class="budget-stat">
+              <span class="budget-stat-label">Maandbudget</span>
+              <span class="budget-stat-value" id="budgetLimit">Niet ingesteld</span>
+            </div>
+            <div class="budget-stat">
+              <span class="budget-stat-label">Resterend</span>
+              <span class="budget-stat-value" id="budgetRemaining">-</span>
+            </div>
+          </div>
+
+          <div class="budget-no-limit hidden" id="budgetNoLimit">
+            <p>Stel een maandbudget in om je uitgaven te tracken.</p>
+            <button class="btn-primary" id="setBudgetBtn">Budget instellen</button>
+          </div>
+
+          <div class="recent-section" id="recentPurchases">
+            <h3>Recente uitgaven</h3>
+            <div class="recent-list" id="recentList">
+              <!-- Dynamisch gevuld -->
+            </div>
+          </div>
         </div>
       </div>
 
-      <div id="noTechniques" class="no-techniques hidden">
-        <span class="no-icon">✨</span>
-        <p>Geen overtuigingstechnieken gedetecteerd op deze pagina.</p>
-      </div>
-    </div>
+      <!-- Settings Tab -->
+      <div class="tab-pane" id="tab-settings">
+        <div class="settings-section">
+          <div class="section-header">
+            <h2>⚙️ Instellingen</h2>
+          </div>
 
-    <div id="error" class="error hidden">
-      <span class="error-icon">⚠️</span>
-      <p id="errorMessage">Er is een fout opgetreden.</p>
-      <button id="retryBtn" class="btn-retry">Opnieuw proberen</button>
+          <div class="setting-group">
+            <label class="setting-label">Extensie actief</label>
+            <div class="toggle-switch">
+              <input type="checkbox" id="settingEnabled" checked>
+              <span class="toggle-slider"></span>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Strictheid niveau</label>
+            <select id="settingStrictness" class="setting-select">
+              <option value="mild">Mild - Alleen herinneringen</option>
+              <option value="medium" selected>Gemiddeld - Reflectievragen</option>
+              <option value="strict">Streng - Blokkeer checkout</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Afkoelperiode</label>
+            <select id="settingCooling" class="setting-select">
+              <option value="12">12 uur</option>
+              <option value="24" selected>24 uur</option>
+              <option value="48">48 uur</option>
+              <option value="72">72 uur</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Maandbudget (€)</label>
+            <input type="number" id="settingBudget" class="setting-input" placeholder="0" min="0" step="50">
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Toon reflectievragen</label>
+            <div class="toggle-switch">
+              <input type="checkbox" id="settingReflection" checked>
+              <span class="toggle-slider"></span>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Markeer beïnvloedingstechnieken</label>
+            <div class="toggle-switch">
+              <input type="checkbox" id="settingPersuasion" checked>
+              <span class="toggle-slider"></span>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Whitelist (domeinen)</label>
+            <textarea id="settingWhitelist" class="setting-textarea" placeholder="bol.com&#10;amazon.nl&#10;coolblue.nl"></textarea>
+            <p class="setting-hint">Eén domein per regel. Deze sites worden niet geblokkeerd.</p>
+          </div>
+
+          <button class="btn-primary btn-save" id="saveSettingsBtn">Instellingen opslaan</button>
+        </div>
+      </div>
     </div>
 
     <footer class="footer">
-      <p>Gebaseerd op Cialdini's principes</p>
+      <p>Bescherm jezelf tegen impulsaankopen</p>
     </footer>
   </div>
 
+  <!-- Detail Modal -->
   <div id="detailModal" class="modal hidden">
     <div class="modal-content">
       <button class="modal-close" id="modalClose">&times;</button>

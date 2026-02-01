@@ -1,11 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Persuasion Detector",
-  "version": "1.0.0",
-  "description": "Detecteert overtuigingstechnieken (Cialdini) op webpagina's",
+  "name": "Mindful Shopping - Bewust Winkelen",
+  "version": "2.0.0",
+  "description": "Detecteert beïnvloedingstechnieken en helpt je bewuster online te winkelen met afkoelperiodes en reflectievragen",
   "permissions": [
     "activeTab",
-    "storage"
+    "storage",
+    "alarms",
+    "notifications",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -23,11 +29,22 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["persuasion-patterns.js", "content.js"],
+      "js": [
+        "persuasion-patterns.js",
+        "shopping-detector.js",
+        "content.js",
+        "mindful-shopping.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "background": {
     "service_worker": "background.js"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
 }
