@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Persuasion Detector - Instellingen</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🔍</span>
+        <h1>Persuasion Detector</h1>
+      </div>
+      <p class="subtitle">Instellingen</p>
+    </header>
+
+    <main class="content">
+      <section class="settings-section">
+        <h2>
+          <span class="section-icon">✓</span>
+          Todoist Integratie
+        </h2>
+        <p class="section-description">
+          Koppel je Todoist account om analyse-resultaten als taken op te slaan.
+        </p>
+
+        <div class="form-group">
+          <label for="apiToken">API Token</label>
+          <div class="input-group">
+            <input
+              type="password"
+              id="apiToken"
+              placeholder="Voer je Todoist API token in"
+              autocomplete="off"
+            >
+            <button type="button" id="toggleVisibility" class="btn-icon" title="Toon/verberg token">
+              <span id="visibilityIcon">👁</span>
+            </button>
+          </div>
+          <p class="help-text">
+            Je vindt je API token in Todoist onder
+            <strong>Instellingen → Integraties → Developer</strong>
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="defaultProject">Standaard Project (optioneel)</label>
+          <select id="defaultProject" disabled>
+            <option value="">-- Selecteer een project --</option>
+          </select>
+          <p class="help-text">
+            Kies een standaard project waar taken aan toegevoegd worden.
+          </p>
+        </div>
+
+        <div class="button-group">
+          <button id="testConnection" class="btn btn-secondary" disabled>
+            <span>🔗</span> Test Verbinding
+          </button>
+          <button id="saveSettings" class="btn btn-primary" disabled>
+            <span>💾</span> Opslaan
+          </button>
+        </div>
+
+        <div id="statusMessage" class="status-message hidden"></div>
+      </section>
+
+      <section class="settings-section">
+        <h2>
+          <span class="section-icon">ℹ️</span>
+          Hoe het werkt
+        </h2>
+        <div class="info-box">
+          <ol>
+            <li>Ga naar <a href="https://todoist.com/app/settings/integrations/developer" target="_blank">Todoist Developer Instellingen</a></li>
+            <li>Kopieer je API token</li>
+            <li>Plak het token hierboven en klik op "Opslaan"</li>
+            <li>Je kunt nu analyse-resultaten opslaan naar Todoist!</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Persuasion Detector v1.0.0</p>
+    </footer>
+  </div>
+
+  <script src="todoist.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

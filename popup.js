@@ -6,6 +6,8 @@ class PopupController {
   constructor() {
     this.report = null;
     this.currentTechnique = null;
+    this.currentTab = null;
+    this.todoist = new TodoistAPI();
 
     this.elements = {
       loading: document.getElementById('loading'),
@@ -26,11 +28,14 @@ class PopupController {
       modalTitle: document.getElementById('modalTitle'),
       modalDescription: document.getElementById('modalDescription'),
       modalMatches: document.getElementById('modalMatches'),
-      highlightBtn: document.getElementById('highlightBtn')
+      highlightBtn: document.getElementById('highlightBtn'),
+      saveToTodoist: document.getElementById('saveToTodoist'),
+      openSettings: document.getElementById('openSettings')
     };
 
     this.bindEvents();
     this.analyze();
+    this.checkTodoistConfig();
   }
 
   bindEvents() {
@@ -40,6 +45,75 @@ class PopupController {
     this.elements.modal?.addEventListener('click', (e) => {
       if (e.target === this.elements.modal) this.closeModal();
     });
+    this.elements.saveToTodoist?.addEventListener('click', () => this.saveToTodoist());
+    this.elements.openSettings?.addEventListener('click', () => this.openSettings());
+  }
+
+  async checkTodoistConfig() {
+    const isConfigured = await this.todoist.isConfigured();
+    if (this.elements.saveToTodoist) {
+      if (isConfigured) {
+        this.elements.saveToTodoist.classList.remove('not-configured');
+        this.elements.saveToTodoist.querySelector('.todoist-text').textContent = 'Opslaan naar Todoist';
+      } else {
+        this.elements.saveToTodoist.classList.add('not-configured');
+        this.elements.saveToTodoist.querySelector('.todoist-text').textContent = 'Todoist instellen';
+      }
+    }
+  }
+
+  openSettings() {
+    chrome.runtime.openOptionsPage();
+  }
+
+  async saveToTodoist() {
+    const isConfigured = await this.todoist.isConfigured();
+
+    if (!isConfigured) {
+      this.openSettings();
+      return;
+    }
+
+    if (!this.report || !this.currentTab) {
+      return;
+    }
+
+    const btn = this.elements.saveToTodoist;
+    const originalText = btn.querySelector('.todoist-text').textContent;
+    btn.disabled = true;
+    btn.querySelector('.todoist-text').textContent = 'Opslaan...';
+
+    try {
+      // Get default project from settings
+      const result = await chrome.storage.sync.get(['todoistDefaultProject']);
+      const projectId = result.todoistDefaultProject || null;
+
+      await this.todoist.createAnalysisTask(
+        this.currentTab.title,
+        this.currentTab.url,
+        this.report,
+        projectId
+      );
+
+      btn.classList.add('success');
+      btn.querySelector('.todoist-text').textContent = 'Opgeslagen!';
+
+      setTimeout(() => {
+        btn.classList.remove('success');
+        btn.querySelector('.todoist-text').textContent = originalText;
+        btn.disabled = false;
+      }, 2000);
+    } catch (error) {
+      console.error('Todoist save error:', error);
+      btn.classList.add('error');
+      btn.querySelector('.todoist-text').textContent = 'Fout bij opslaan';
+
+      setTimeout(() => {
+        btn.classList.remove('error');
+        btn.querySelector('.todoist-text').textContent = originalText;
+        btn.disabled = false;
+      }, 3000);
+    }
   }
 
   async analyze() {
@@ -51,6 +125,8 @@ class PopupController {
       if (!tab) {
         throw new Error('Kan de huidige tab niet vinden.');
       }
+
+      this.currentTab = tab;
 
       // Check of we op een chrome:// of andere restricted pagina zijn
       if (tab.url?.startsWith('chrome://') ||
